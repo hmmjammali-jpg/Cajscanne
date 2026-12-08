@@ -27,6 +27,15 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace
 
+      - name: Vérifier les autorisations (aucun accès Internet)
+        run: |
+          AAPT2="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2"
+          "$AAPT2" dump permissions app/build/outputs/apk/debug/app-debug.apk | tee permissions.txt
+          if grep -q "android.permission.INTERNET" permissions.txt; then
+            echo "::error::L'APK demande l'accès Internet"
+            exit 1
+          fi
+
       - uses: actions/upload-artifact@v4
         with:
           name: CajScanne-apk
